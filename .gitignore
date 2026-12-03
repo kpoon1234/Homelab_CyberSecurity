@@ -1,0 +1,17 @@
+# Disk images and VM files
+*.iso
+*.bz2
+*.7z
+*.zip
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.ova
+*.ovf
+*.sav
+*.nvram
+# Secrets
+.env
+secrets/
+*.kdbx
