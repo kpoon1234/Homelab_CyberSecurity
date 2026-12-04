@@ -15,3 +15,5 @@
 .env
 secrets/
 *.kdbx
+# Local notes for Claude Code
+CLAUDE.md

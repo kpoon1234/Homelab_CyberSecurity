@@ -5,7 +5,16 @@ Linux server, Kali Linux and intentionally vulnerable targets, running on Virtua
 on an Ubuntu 26.04 host.
 
 ## Lab architecture
-_(network diagram and VM table coming in Phase 1)_
+
+One OPNsense firewall (FW01) connects three isolated VirtualBox internal networks.
+Details, firewall rules and test results: [docs/01-network.md](docs/01-network.md)
+([ภาษาไทย](docs/01-network.th.md)).
+
+| Network | Subnet | Internet | Purpose |
+|---|---|---|---|
+| LAN_CORP | 10.10.10.0/24 | Yes | Domain controller, workstation, Linux server |
+| LAN_ATTACK | 10.10.20.0/24 | Yes (can be switched off) | Kali Linux |
+| LAN_VULN | 10.10.30.0/24 | **No** | Intentionally vulnerable targets |
 
 ## Host
 - Ubuntu 26.04 LTS, kernel 7.0
@@ -14,7 +23,7 @@ _(network diagram and VM table coming in Phase 1)_
 
 ## Build log
 - [x] Phase 0: Preparation
-- [ ] Phase 1: Network and firewall (OPNsense)
+- [x] Phase 1: Network and firewall (OPNsense): [docs/01-network.md](docs/01-network.md)
 - [ ] Phase 2: Active Directory
 - [ ] Phase 3: Linux server and vulnerable targets
 - [ ] Phase 4: Attacks and write-ups
