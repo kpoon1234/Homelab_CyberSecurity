@@ -24,7 +24,7 @@ Details, firewall rules and test results: [docs/01-network.md](docs/01-network.m
 ## Build log
 - [x] Phase 0: Preparation
 - [x] Phase 1: Network and firewall (OPNsense): [docs/01-network.md](docs/01-network.md)
-- [ ] Phase 2: Active Directory
+- [x] Phase 2: Active Directory (`homelab.local`, users from CSV, GPO and audit logging): [docs/02-active-directory.md](docs/02-active-directory.md)
 - [ ] Phase 3: Linux server and vulnerable targets
 - [ ] Phase 4: Attacks and write-ups
 - [ ] Phase 5: Documentation
