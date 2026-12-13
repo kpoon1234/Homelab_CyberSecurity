@@ -23,14 +23,22 @@ vsftpd write-up.
 From the earlier nmap scan (see `recon-services.txt`):
 
 ```
-139/tcp open  netbios-ssn Samba smbd 3.0.20-Debian
-445/tcp open  netbios-ssn Samba smbd 3.0.20-Debian
+139/tcp  open  netbios-ssn  Samba smbd 3.X - 4.X (workgroup: WORKGROUP)
+445/tcp  open  netbios-ssn  Samba smbd 3.0.20-Debian (workgroup: WORKGROUP)
 
 Host script results:
+| smb-security-mode:
+|   account_used: guest
+|   authentication_level: user
+|   challenge_response: supported
+|_  message_signing: disabled (dangerous, but default)
 | smb-os-discovery:
 |   OS: Unix (Samba 3.0.20-Debian)
 |   Computer name: metasploitable
-|_  message_signing: disabled (dangerous)
+|   NetBIOS computer name:
+|   Domain name: localdomain
+|   FQDN: metasploitable.localdomain
+|_  System time: 2026-12-12T03:22:52-05:00
 ```
 
 Findings:
