@@ -44,7 +44,7 @@ flowchart TB
 
 | VM | OS | Role | Network | IP |
 |---|---|---|---|---|
-| FW01 | OPNsense 26.7 | Router, firewall, DHCP, NTP | NAT (WAN) + all three LANs | `.1` in each LAN |
+| FW01 | OPNsense 26.7 | Router, firewall, DHCP, DNS, NTP | NAT (WAN) + all three LANs | `.1` in each LAN |
 | DC01 | Windows Server 2022 (Evaluation) | Domain controller, DNS | LAN_CORP | 10.10.10.10 |
 | WS01 | Windows 11 Enterprise (Evaluation) | Domain-joined workstation | LAN_CORP | DHCP |
 | SRV01 | Ubuntu Server 24.04 LTS | Hardened Linux server | LAN_CORP | 10.10.10.20 |
@@ -57,7 +57,7 @@ flowchart TB
 |---|---|---|
 | LAN_CORP → anywhere | Allow | Normal office network with internet access |
 | LAN_ATTACK → LAN_VULN, LAN_CORP | Allow | Attack practice now; Active Directory attacks later |
-| LAN_ATTACK → FW01 web GUI | Block + log | The firewall is managed from LAN_CORP only |
+| LAN_ATTACK → FW01 itself (except DNS) | Block + log | The firewall is managed from LAN_CORP only |
 | LAN_ATTACK → internet | Allow (can be switched off) | Tool updates |
 | LAN_VULN → anywhere | **Block + log** | The vulnerable target can never reach the internet or the lab |
 
@@ -68,21 +68,23 @@ LAN_CORP, even though FW01 allows LAN_ATTACK → LAN_CORP.
 
 | Phase | What was built | Documentation |
 |---|---|---|
-| 0. Preparation | Host setup, VirtualBox, verified installation media | — |
+| 0. Preparation | Host setup, VirtualBox and KVM fix, verified installation media | [EN](docs/00-preparation.md) · [TH](docs/00-preparation.th.md) |
 | 1. Network and firewall | OPNsense, 3 segmented networks, DHCP, firewall rules, verification tests | [EN](docs/01-network.md) · [TH](docs/01-network.th.md) |
 | 2. Active Directory | Domain `homelab.local`, OUs, users from CSV, GPOs, audit policy, domain-joined Windows 11 | [EN](docs/02-active-directory.md) · [TH](docs/02-active-directory.th.md) |
 | 3. Linux server and target | Hardened Ubuntu server, lab-wide time source, isolated Metasploitable 2 | [EN](docs/03-targets.md) · [TH](docs/03-targets.th.md) |
-| 4. Attacks and write-ups | Exploitation of VULN01 and DVWA | see below |
-| 5. Documentation | This README, final review for sensitive data | in progress |
+| 4. Attacks and write-ups | Static IP for Kali, three-step Nmap reconnaissance, exploitation of VULN01 and DVWA | [EN](docs/04-attacks.md) · [TH](docs/04-attacks.th.md), write-ups below |
+| 5. Documentation | This README, final review for sensitive data | this page |
 
 ## Attack write-ups
 
-All attacks were run from KALI01 against VULN01 inside the isolated lab.
+All attacks were run from KALI01 against VULN01 inside the isolated lab. The raw Nmap
+output of the reconnaissance is in [`writeups/`](writeups/): host discovery, all TCP
+ports, and service versions.
 
 | # | Target | Vulnerability | Result | Write-up |
 |---|---|---|---|---|
 | 01 | vsftpd 2.3.4 (FTP) | Backdoor in source code, CVE-2011-2523 | Root shell (manual + Metasploit) | [01-vsftpd-backdoor](writeups/01-vsftpd-backdoor.md) |
-| 02 | Samba 3.0.20 (SMB) | `username map script` command injection, CVE-2007-2447 | Root shell (manual + Metasploit) | [02-samba-usermap](writeups/02-samba-usermap.md) |
+| 02 | Samba 3.0.20 (SMB) | `username map script` command injection, CVE-2007-2447 | Root command execution (manual), root shell (Metasploit) | [02-samba-usermap](writeups/02-samba-usermap.md) |
 | 03 | distccd (TCP/3632) | Unauthenticated command execution, CVE-2004-2687 | Shell as `daemon` (Nmap NSE + Metasploit) | [03-distcc-exec](writeups/03-distcc-exec.md) |
 | 04 | DVWA web app | SQL injection, OS command injection, reflected and stored XSS | Password hashes, commands as `www-data`, script execution | [04-dvwa-web](writeups/04-dvwa-web.md) |
 
@@ -100,7 +102,7 @@ reverse shells and real malware depend on.
 - **Networking:** network segmentation, firewall rule design and ordering, DHCP and DNS,
   NAT, traffic verification with Nmap and firewall logs
 - **Windows / Active Directory:** AD DS, DNS, OUs and groups, Group Policy, password and
-  lockout policy, advanced audit policy, Windows Security event analysis (4624, 4625, 4688)
+  lockout policy, advanced audit policy, Windows Security event analysis (4625 failed logons, 4688 process creation)
 - **Linux:** Ubuntu Server administration, SSH hardening, `ufw`, NTP with systemd-timesyncd
 - **Offensive security:** reconnaissance, service exploitation with Metasploit and by hand,
   bind vs reverse shells, OWASP Top 10 web attacks
