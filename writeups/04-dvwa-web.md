@@ -70,7 +70,7 @@ MD5.
 
 The "Ping for FREE" page runs a shell command with user input appended:
 
-```php
+```sh
 ping -c 3 <input>
 ```
 
